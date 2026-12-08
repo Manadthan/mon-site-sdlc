@@ -1,7 +1,12 @@
 // Connecteur vers les sites compagnons (contrat commun GET /api/suivi).
 // Liste blanche stricte d'origines pour éviter toute SSRF : seules les origines déclarées sont interrogées.
 
-export type SourceExterneId = "nintendo-db" | "dragonball-db";
+export type SourceExterneId =
+  | "nintendo-db"
+  | "dragonball-db"
+  | "sega-db"
+  | "capcom-db"
+  | "tezuka-db";
 
 export type SourceExterneConfig = {
   source: SourceExterneId;
@@ -41,7 +46,21 @@ const DELAI_MS = 8000;
 const LIBELLES: Record<SourceExterneId, string> = {
   "nintendo-db": "Nintendo DB",
   "dragonball-db": "Dragon Ball DB",
+  "sega-db": "Sega DB",
+  "capcom-db": "Capcom DB",
+  "tezuka-db": "Tezuka DB",
 };
+
+const SOURCES_OPTIONNELLES: readonly {
+  source: Exclude<SourceExterneId, "nintendo-db">;
+  urlEnv: string;
+  tokenEnv: string;
+}[] = [
+  { source: "dragonball-db", urlEnv: "DRAGONBALL_DB_URL", tokenEnv: "DRAGONBALL_DB_TOKEN" },
+  { source: "sega-db", urlEnv: "SEGA_DB_URL", tokenEnv: "SEGA_DB_TOKEN" },
+  { source: "capcom-db", urlEnv: "CAPCOM_DB_URL", tokenEnv: "CAPCOM_DB_TOKEN" },
+  { source: "tezuka-db", urlEnv: "TEZUKA_DB_URL", tokenEnv: "TEZUKA_DB_TOKEN" },
+];
 
 function lireOrigine(valeur: string | undefined): string | null {
   const propre = valeur?.trim();
@@ -67,14 +86,16 @@ function sourcesAutorisees(env: EnvSources = process.env): SourceExterneConfig[]
     token: env.NINTENDO_DB_TOKEN?.trim() || null,
   });
 
-  const dragonballOrigin = lireOrigine(env.DRAGONBALL_DB_URL);
-  if (dragonballOrigin) {
-    sources.push({
-      source: "dragonball-db",
-      label: LIBELLES["dragonball-db"],
-      origin: dragonballOrigin,
-      token: env.DRAGONBALL_DB_TOKEN?.trim() || null,
-    });
+  for (const def of SOURCES_OPTIONNELLES) {
+    const origin = lireOrigine(env[def.urlEnv]);
+    if (origin) {
+      sources.push({
+        source: def.source,
+        label: LIBELLES[def.source],
+        origin,
+        token: env[def.tokenEnv]?.trim() || null,
+      });
+    }
   }
   return sources;
 }

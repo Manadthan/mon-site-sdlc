@@ -78,6 +78,28 @@ export default async function Home() {
           <h1 className="text-[26px] font-bold tracking-tight">Mes collections</h1>
         </div>
         <div className="flex items-center">
+        <Link
+          href="/hub"
+          aria-label="Ouvrir le Hub des sites"
+          className="flex size-11 items-center justify-center rounded-full text-texte-doux"
+        >
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </Link>
         <PartageSheet jeton={partage.data?.token ?? null} />
         <form action={logout}>
           <button type="submit" aria-label="Se déconnecter" className="flex size-11 items-center justify-center rounded-full text-texte-doux">

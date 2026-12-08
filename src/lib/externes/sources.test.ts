@@ -30,6 +30,32 @@ describe("reconnaitreSourceExterne", () => {
     expect(reconnue?.label).toBe("Dragon Ball DB");
     expect(reconnue?.token).toBe("db-secret");
   });
+
+  it("active sega-db, capcom-db et tezuka-db dès que leurs URL sont renseignées", () => {
+    const env = {
+      SEGA_DB_URL: "https://sega-db.vercel.app",
+      SEGA_DB_TOKEN: "sega-secret",
+      CAPCOM_DB_URL: "https://capcom-db.vercel.app",
+      CAPCOM_DB_TOKEN: "capcom-secret",
+      TEZUKA_DB_URL: "https://tezuka-db.vercel.app",
+      TEZUKA_DB_TOKEN: "tezuka-secret",
+    };
+
+    const sega = reconnaitreSourceExterne("https://sega-db.vercel.app/?categorie=mega-drive", env);
+    expect(sega?.source).toBe("sega-db");
+    expect(sega?.label).toBe("Sega DB");
+    expect(sega?.token).toBe("sega-secret");
+
+    const capcom = reconnaitreSourceExterne("https://capcom-db.vercel.app/?ere=street-fighter", env);
+    expect(capcom?.source).toBe("capcom-db");
+    expect(capcom?.label).toBe("Capcom DB");
+    expect(capcom?.token).toBe("capcom-secret");
+
+    const tezuka = reconnaitreSourceExterne("https://tezuka-db.vercel.app/?marche=fr", env);
+    expect(tezuka?.source).toBe("tezuka-db");
+    expect(tezuka?.label).toBe("Tezuka DB");
+    expect(tezuka?.token).toBe("tezuka-secret");
+  });
 });
 
 describe("interrogerSourceExterne", () => {
@@ -175,6 +201,9 @@ describe("libelleSourceExterne et messageErreurExterne", () => {
   it("formate les noms de sources et les messages d'erreur", () => {
     expect(libelleSourceExterne("nintendo-db")).toBe("Nintendo DB");
     expect(libelleSourceExterne("dragonball-db")).toBe("Dragon Ball DB");
+    expect(libelleSourceExterne("sega-db")).toBe("Sega DB");
+    expect(libelleSourceExterne("capcom-db")).toBe("Capcom DB");
+    expect(libelleSourceExterne("tezuka-db")).toBe("Tezuka DB");
     expect(libelleSourceExterne(null)).toBe("Site externe");
     expect(messageErreurExterne("auth", "Nintendo DB").titre).toContain("Nintendo DB");
     expect(messageErreurExterne("delai", "Nintendo DB").texte).toContain("8 secondes");
